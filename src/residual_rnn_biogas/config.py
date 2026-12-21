@@ -31,7 +31,7 @@ class Config:
 
     @property
     def experiment(self) -> str:
-        return f"/Shared/adseq-{self.name}"
+        return f"/Shared/residual-rnn-biogas-{self.name}"
 
     @property
     def run_dir(self) -> Path:

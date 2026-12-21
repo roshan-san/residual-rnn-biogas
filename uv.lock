@@ -2,70 +2,21 @@ version = 1
 revision = 5
 requires-python = "==3.12.*"
 resolution-markers = [
-    "sys_platform == 'win32' and extra != 'extra-5-adseq-cpu' and extra == 'extra-5-adseq-cu132'",
-    "sys_platform == 'emscripten' and extra != 'extra-5-adseq-cpu' and extra == 'extra-5-adseq-cu132'",
-    "sys_platform != 'emscripten' and sys_platform != 'win32' and extra != 'extra-5-adseq-cpu' and extra == 'extra-5-adseq-cu132'",
-    "sys_platform == 'win32' and extra == 'extra-5-adseq-cpu' and extra != 'extra-5-adseq-cu132'",
-    "sys_platform == 'emscripten' and extra == 'extra-5-adseq-cpu' and extra != 'extra-5-adseq-cu132'",
-    "sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32' and extra == 'extra-5-adseq-cpu' and extra != 'extra-5-adseq-cu132'",
-    "sys_platform == 'darwin' and extra == 'extra-5-adseq-cpu' and extra != 'extra-5-adseq-cu132'",
-    "sys_platform == 'win32' and extra != 'extra-5-adseq-cpu' and extra != 'extra-5-adseq-cu132'",
-    "sys_platform == 'emscripten' and extra != 'extra-5-adseq-cpu' and extra != 'extra-5-adseq-cu132'",
-    "sys_platform != 'emscripten' and sys_platform != 'win32' and extra != 'extra-5-adseq-cpu' and extra != 'extra-5-adseq-cu132'",
+    "sys_platform == 'win32' and extra != 'extra-19-residual-rnn-biogas-cpu' and extra == 'extra-19-residual-rnn-biogas-cu132'",
+    "sys_platform == 'emscripten' and extra != 'extra-19-residual-rnn-biogas-cpu' and extra == 'extra-19-residual-rnn-biogas-cu132'",
+    "sys_platform != 'emscripten' and sys_platform != 'win32' and extra != 'extra-19-residual-rnn-biogas-cpu' and extra == 'extra-19-residual-rnn-biogas-cu132'",
+    "sys_platform == 'win32' and extra == 'extra-19-residual-rnn-biogas-cpu' and extra != 'extra-19-residual-rnn-biogas-cu132'",
+    "sys_platform == 'emscripten' and extra == 'extra-19-residual-rnn-biogas-cpu' and extra != 'extra-19-residual-rnn-biogas-cu132'",
+    "sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32' and extra == 'extra-19-residual-rnn-biogas-cpu' and extra != 'extra-19-residual-rnn-biogas-cu132'",
+    "sys_platform == 'darwin' and extra == 'extra-19-residual-rnn-biogas-cpu' and extra != 'extra-19-residual-rnn-biogas-cu132'",
+    "sys_platform == 'win32' and extra != 'extra-19-residual-rnn-biogas-cpu' and extra != 'extra-19-residual-rnn-biogas-cu132'",
+    "sys_platform == 'emscripten' and extra != 'extra-19-residual-rnn-biogas-cpu' and extra != 'extra-19-residual-rnn-biogas-cu132'",
+    "sys_platform != 'emscripten' and sys_platform != 'win32' and extra != 'extra-19-residual-rnn-biogas-cpu' and extra != 'extra-19-residual-rnn-biogas-cu132'",
 ]
 conflicts = [[
-    { package = "adseq", extra = "cpu" },
-    { package = "adseq", extra = "cu132" },
+    { package = "residual-rnn-biogas", extra = "cpu" },
+    { package = "residual-rnn-biogas", extra = "cu132" },
 ]]
-
-[[package]]
-name = "adseq"
-version = "0.1.0"
-source = { editable = "." }
-dependencies = [
-    { name = "matplotlib" },
-    { name = "mlflow" },
-    { name = "numpy" },
-    { name = "optuna" },
-    { name = "pandas" },
-    { name = "python-dotenv" },
-    { name = "scikit-learn" },
-    { name = "scipy" },
-    { name = "tyro" },
-]
-
-[package.optional-dependencies]
-cpu = [
-    { name = "torch", version = "2.15.0", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform == 'darwin' and extra == 'extra-5-adseq-cpu') or (extra == 'extra-5-adseq-cpu' and extra == 'extra-5-adseq-cu132')" },
-    { name = "torch", version = "2.15.0+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform != 'darwin' and extra == 'extra-5-adseq-cpu') or (extra == 'extra-5-adseq-cpu' and extra == 'extra-5-adseq-cu132')" },
-]
-cu132 = [
-    { name = "torch", version = "2.15.0+cu132", source = { registry = "https://download.pytorch.org/whl/cu132" } },
-]
-
-[package.dev-dependencies]
-dev = [
-    { name = "ruff" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "matplotlib", specifier = ">=3.9" },
-    { name = "mlflow", specifier = ">=3" },
-    { name = "numpy", specifier = ">=1.26" },
-    { name = "optuna", specifier = ">=4" },
-    { name = "pandas", specifier = ">=2.2" },
-    { name = "python-dotenv", specifier = ">=1" },
-    { name = "scikit-learn", specifier = ">=1.4" },
-    { name = "scipy", specifier = ">=1.18.1" },
-    { name = "torch", marker = "extra == 'cpu'", specifier = ">=2.5", index = "https://download.pytorch.org/whl/cpu", conflict = { package = "adseq", extra = "cpu" } },
-    { name = "torch", marker = "extra == 'cu132'", specifier = ">=2.5", index = "https://download.pytorch.org/whl/cu132", conflict = { package = "adseq", extra = "cu132" } },
-    { name = "tyro", specifier = ">=0.9" },
-]
-provides-extras = ["cpu", "cu132"]
-
-[package.metadata.requires-dev]
-dev = [{ name = "ruff", specifier = ">=0.8" }]
 
 [[package]]
 name = "aiohappyeyeballs"
@@ -1532,6 +1483,55 @@ wheels = [
 ]
 
 [[package]]
+name = "residual-rnn-biogas"
+version = "0.1.0"
+source = { editable = "." }
+dependencies = [
+    { name = "matplotlib" },
+    { name = "mlflow" },
+    { name = "numpy" },
+    { name = "optuna" },
+    { name = "pandas" },
+    { name = "python-dotenv" },
+    { name = "scikit-learn" },
+    { name = "scipy" },
+    { name = "tyro" },
+]
+
+[package.optional-dependencies]
+cpu = [
+    { name = "torch", version = "2.15.0", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform == 'darwin' and extra == 'extra-19-residual-rnn-biogas-cpu') or (extra == 'extra-19-residual-rnn-biogas-cpu' and extra == 'extra-19-residual-rnn-biogas-cu132')" },
+    { name = "torch", version = "2.15.0+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform != 'darwin' and extra == 'extra-19-residual-rnn-biogas-cpu') or (extra == 'extra-19-residual-rnn-biogas-cpu' and extra == 'extra-19-residual-rnn-biogas-cu132')" },
+]
+cu132 = [
+    { name = "torch", version = "2.15.0+cu132", source = { registry = "https://download.pytorch.org/whl/cu132" } },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "ruff" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "matplotlib", specifier = ">=3.9" },
+    { name = "mlflow", specifier = ">=3" },
+    { name = "numpy", specifier = ">=1.26" },
+    { name = "optuna", specifier = ">=4" },
+    { name = "pandas", specifier = ">=2.2" },
+    { name = "python-dotenv", specifier = ">=1" },
+    { name = "scikit-learn", specifier = ">=1.4" },
+    { name = "scipy", specifier = ">=1.18.1" },
+    { name = "torch", marker = "extra == 'cpu'", specifier = ">=2.5", index = "https://download.pytorch.org/whl/cpu", conflict = { package = "residual-rnn-biogas", extra = "cpu" } },
+    { name = "torch", marker = "extra == 'cu132'", specifier = ">=2.5", index = "https://download.pytorch.org/whl/cu132", conflict = { package = "residual-rnn-biogas", extra = "cu132" } },
+    { name = "tyro", specifier = ">=0.9" },
+]
+provides-extras = ["cpu", "cu132"]
+
+[package.metadata.requires-dev]
+dev = [{ name = "ruff", specifier = ">=0.8" }]
+
+[[package]]
 name = "ruff"
 version = "0.17.4"
 source = { registry = "https://pypi.org/simple" }
@@ -1754,7 +1754,7 @@ resolution-markers = [
 ]
 dependencies = [
     { name = "cuda-bindings", marker = "sys_platform == 'linux'" },
-    { name = "cuda-toolkit", extra = ["cublas", "cudart", "cufft", "cufile", "cupti", "cusolver", "cusparse", "nvjitlink", "nvrtc", "nvtx"], marker = "(sys_platform == 'linux' or extra == 'extra-5-adseq-cpu') and extra == 'extra-5-adseq-cu132'" },
+    { name = "cuda-toolkit", extra = ["cublas", "cudart", "cufft", "cufile", "cupti", "cusolver", "cusparse", "nvjitlink", "nvrtc", "nvtx"], marker = "(sys_platform == 'linux' or extra == 'extra-19-residual-rnn-biogas-cpu') and extra == 'extra-19-residual-rnn-biogas-cu132'" },
     { name = "filelock" },
     { name = "fsspec" },
     { name = "jinja2" },

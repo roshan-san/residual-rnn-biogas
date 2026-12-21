@@ -10,7 +10,7 @@ data "aws_ami" "ubuntu" {
 
 resource "aws_key_pair" "main" {
   key_name   = "${var.project}-key"
-  public_key = file(pathexpand("~/.ssh/adseq.pub"))
+  public_key = file(pathexpand("~/.ssh/${var.project}.pub"))
 }
 
 resource "aws_security_group" "ssh" {
@@ -53,5 +53,5 @@ output "aws_public_ip" {
 }
 
 output "ssh" {
-  value = "ssh -i ~/.ssh/adseq ubuntu@${aws_instance.tune.public_ip}"
+  value = "ssh -i ~/.ssh/${var.project} ubuntu@${aws_instance.tune.public_ip}"
 }

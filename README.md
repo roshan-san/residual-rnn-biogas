@@ -1,4 +1,4 @@
-# adseq
+# residual-rnn-biogas
 
 **Residual Recurrent Neural Network-Based Biogas Prediction System for Municipal Anaerobic Digestion** (Batch 84)
 
@@ -17,7 +17,7 @@ Requires [uv](https://docs.astral.sh/uv/); it installs Python 3.12 if needed.
 
 ```bash
 curl -LsSf https://astral.sh/uv/install.sh | sh   # install uv
-git clone https://github.com/roshan-san/adseq.git && cd adseq
+git clone https://github.com/roshan-san/residual-rnn-biogas.git && cd residual-rnn-biogas
 uv sync --extra cpu      # CPU only
 uv sync --extra cu132    # or: NVIDIA GPU
 uv run prepare_data.py   # builds data/processed/SCADA-FINAL.csv
@@ -35,28 +35,28 @@ Runs log to a local `mlflow.db` by default. To log to Databricks instead, copy `
 A quick smoke test before the long runs:
 
 ```bash
-uv run adseq tune --name smoke --models rnn_ridge --n-trials 1 --max-epochs 2
-uv run adseq evaluate --name smoke --models persistence rnn_ridge --seeds 1 --n-trials 1 --max-epochs 2
+uv run biogas tune --name smoke --models rnn_ridge --n-trials 1 --max-epochs 2
+uv run biogas evaluate --name smoke --models persistence rnn_ridge --seeds 1 --n-trials 1 --max-epochs 2
 ```
 
 The full experiment:
 
 ```bash
-uv run adseq evaluate --models persistence ridge sj_mlp
-uv run adseq tune --models rnn_res rnn && uv run adseq evaluate --models rnn_res rnn
-uv run adseq tune --models lstm_res lstm && uv run adseq evaluate --models lstm_res lstm
-uv run adseq tune --models rnn_ridge && uv run adseq evaluate --models rnn_ridge
-uv run adseq tune --models lstm_ridge && uv run adseq evaluate --models lstm_ridge
-uv run adseq report
+uv run biogas evaluate --models persistence ridge sj_mlp
+uv run biogas tune --models rnn_res rnn && uv run biogas evaluate --models rnn_res rnn
+uv run biogas tune --models lstm_res lstm && uv run biogas evaluate --models lstm_res lstm
+uv run biogas tune --models rnn_ridge && uv run biogas evaluate --models rnn_ridge
+uv run biogas tune --models lstm_ridge && uv run biogas evaluate --models lstm_ridge
+uv run biogas report
 uv run figures.py
 ```
 
-`uv run adseq <command> --help` lists the options.
+`uv run biogas <command> --help` lists the options.
 
 ## Outputs
 
 - MLflow: every tuning trial and evaluation seed, with per-epoch curves. View local runs with
-  `uv run mlflow ui`; on Databricks open the workspace (experiment `/Shared/adseq-<name>`).
+  `uv run mlflow ui`; on Databricks open the workspace (experiment `/Shared/residual-rnn-biogas-<name>`).
 - `runs/<name>/`: the Optuna studies, the report (`summary.csv`, `significance.csv`) and the paper
   figures (`fig1_pipeline.png` to `fig4_test_predictions.png`). Figs. 3 and 4 are drawn from the
   evaluation runs in MLflow (per-epoch validation RMSE and `preds.npz`). Tuned hyperparameters:
@@ -78,11 +78,11 @@ hyperparameters from MLflow, so a model can be tuned on one machine and evaluate
 | Path | What it does |
 |---|---|
 | `prepare_data.py` | downloads the data and the S&J code, builds the processed file |
-| `src/adseq/data.py` | loads the processed file, chronological split, input windows |
-| `src/adseq/models.py` | all models and their `fit()` |
-| `src/adseq/tune.py` | Optuna search on the validation split |
-| `src/adseq/evaluate.py` | five seeds per model, refit on train+val, scores every split |
-| `src/adseq/report.py` | summary table and Diebold-Mariano tests |
+| `src/residual_rnn_biogas/data.py` | loads the processed file, chronological split, input windows |
+| `src/residual_rnn_biogas/models.py` | all models and their `fit()` |
+| `src/residual_rnn_biogas/tune.py` | Optuna search on the validation split |
+| `src/residual_rnn_biogas/evaluate.py` | five seeds per model, refit on train+val, scores every split |
+| `src/residual_rnn_biogas/report.py` | summary table and Diebold-Mariano tests |
 | `figures.py` | the four paper figures |
 | `infra/` | Terraform for one EC2 instance used for the long runs (optional) |
 

@@ -11,7 +11,7 @@ def run_tags(stage: str, model: ModelName) -> dict[str, str]:
     return {
         "stage": stage,
         "model": model,
-        "host": os.environ.get("ADSEQ_HOST") or platform.node(),
+        "host": os.environ.get("BIOGAS_HOST") or platform.node(),
     }
 
 

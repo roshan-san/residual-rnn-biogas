@@ -53,7 +53,7 @@ def best_params(cfg: Config, model: ModelName) -> dict:
     if not done >= cfg.n_trials:
         raise LookupError(
             f"{model}: no finished tuning run with {cfg.n_trials} trials in {cfg.name}: run "
-            f"`adseq tune --name {cfg.name} --models {model} --n-trials {cfg.n_trials}` first"
+            f"`biogas tune --name {cfg.name} --models {model} --n-trials {cfg.n_trials}` first"
         )
     run = tuned.loc[model]
     print(

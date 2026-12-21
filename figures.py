@@ -19,9 +19,9 @@ from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 from matplotlib.patches import Circle, FancyBboxPatch
 
-from adseq.config import Config
-from adseq.report import best_proposed, load_preds, summary_table
-from adseq.tracking import latest
+from residual_rnn_biogas.config import Config
+from residual_rnn_biogas.report import best_proposed, load_preds, summary_table
+from residual_rnn_biogas.tracking import latest
 
 M3H = 60 * 0.3048**3  # ft^3/min -> m^3/h
 ZOOM = ("2023-02-17", "2023-02-28")
@@ -242,7 +242,7 @@ def test_predictions(runs: pd.DataFrame, best: str) -> Figure:
 
 
 def main(name: str = "main") -> None:
-    """Draw the paper figures from experiment /Shared/adseq-<name>."""
+    """Draw the paper figures from experiment /Shared/residual-rnn-biogas-<name>."""
     load_dotenv(".env")
     cfg = Config(name=name)
     out = cfg.run_dir

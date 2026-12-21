@@ -8,7 +8,7 @@ variable "region" {
 
 variable "project" {
   type        = string
-  default     = "adseq-ml"
+  default     = "residual-rnn-biogas"
   description = "name for creating resources , on this project name"
 }
 variable "ssh_cidrs" {
