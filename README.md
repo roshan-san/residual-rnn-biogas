@@ -1,15 +1,74 @@
 # residual-rnn-biogas
 
-**Residual Recurrent Neural Network-Based Biogas Prediction System for Municipal Anaerobic Digestion** (Batch 84)
+Forecasts how much biogas a full-scale municipal digester will produce over the next 24 hours,
+from one year of minute-by-minute sensor data. A ridge regression makes the first guess and a
+recurrent network (RNN or LSTM) learns to correct it from the last few days of sensor history.
 
-Residual recurrent networks (Res-RNN, Res-LSTM) for forecasting the next-24-h mean biogas flow
-from minute-level SCADA data of the Muscatine, IA water resource recovery facility. Each learns a
-correction to a ridge forecast (`*_ridge`, out-of-fold on the training rows). Compared with
-persistence, ridge, plain RNN/LSTM, the same networks on a persistence base (`*_res`, ablation)
-and the MLP of Schroer & Just (2024).
+Code for the paper *Residual Recurrent Neural Network-Based Biogas Prediction System for Municipal
+Anaerobic Digestion* by Roshan Jeyaruban R, Akash Kumar K and Anbu Selvi G (Sathyabama Institute of
+Science and Technology, Chennai). The paper is being prepared for submission to an IEEE conference
+in 2027. Every number, test and figure in it is produced by the commands in this repository.
 
-This is the code for the paper of the same title: its results, significance tests and figures
-all come from the commands below.
+## Why
+
+The Muscatine, Iowa water resource recovery facility turns sewage sludge and food-industry waste
+into biogas. The gas goes to boilers, into storage, or to a flare once storage is full, so knowing
+tomorrow's production lets the plant plan ahead. The plant published its SCADA data, and Schroer &
+Just (2024) set a benchmark on it with a feed-forward network over hand-built lag features. This
+project asks whether networks that read the raw sensor history do better, and tests every model,
+the benchmark included, under the same protocol, which never lets a model see the test period.
+
+## Model
+
+![Res-RNN / Res-LSTM](assets/model.png)
+
+- The recurrent cell reads hourly means of 13 sensors across a look-back window of 12 to 96 hours
+  (the window length is tuned).
+- Its output is added to a ridge forecast built from the benchmark's 36 inputs, so the network only
+  has to learn what ridge gets wrong.
+- The last layer starts at zero, so an untrained model returns the ridge forecast unchanged.
+- On the training rows the ridge forecasts are made out of fold. Otherwise the network would learn
+  to correct errors that are smaller than the ones it will meet on new data.
+
+## Results
+
+Test period: the last 20 % of the record (late December 2022 to February 2023). Each forecast is
+the average of five training seeds. Errors are in m³/h.
+
+| Model | Test RMSE | MAE | MAPE (%) | adj. R² |
+|---|---:|---:|---:|---:|
+| Persistence (last hour's flow) | 46.1 | 33.8 | 17.9 | 0.600 |
+| Ridge regression | 36.0 | 27.0 | 13.9 | 0.756 |
+| RNN | 38.1 | 29.3 | 14.7 | 0.726 |
+| LSTM | 39.9 | 29.4 | 15.0 | 0.700 |
+| **Res-RNN** (this work) | 35.8 | 26.9 | 14.0 | 0.759 |
+| **Res-LSTM** (this work) | 36.3 | 26.6 | 13.7 | 0.751 |
+| Schroer & Just MLP, retrained here | **34.6** | **25.6** | **13.4** | **0.774** |
+
+- **The ridge base helps.** It cut the test RMSE of the plain RNN by 6 % and of the plain LSTM by 9 %.
+- **It holds up when conditions change.** The test period is winter, and flows went above anything
+  seen in training. Between the autumn validation months and the winter test months, the plain
+  RNN's error grew 19 % and the plain LSTM's 29 %; Res-RNN's grew 8.5 % and Res-LSTM's 10.6 %.
+- **The benchmark MLP is still the most accurate.** Res-LSTM trails it by 4.9 %, and a
+  Diebold–Mariano test over 69 days finds that difference not significant (p = 0.11). Under this
+  protocol the MLP matches its published accuracy.
+- **Limits.** All data are from a single plant and cover under a year, so the test is one winter.
+
+![Test-period forecasts](assets/test-predictions.png)
+
+## How the models are compared
+
+- A chronological train / validation / test split, with a 24-hour gap between periods so that no
+  training target overlaps the next period.
+- Scalers are fitted on training data only. Hyperparameters are chosen with Optuna (30 trials per
+  model) on the validation period only.
+- Each model is trained with five seeds, and each seed sees the test period exactly once.
+- Diebold–Mariano tests on daily mean squared errors.
+- Schroer & Just's MLP and preprocessing are rebuilt from their released code and run under the
+  same rules.
+
+**Built with** PyTorch, scikit-learn, Optuna, MLflow (local or Databricks), uv, tyro, and
+Terraform for an optional AWS EC2 machine for the long runs.
 
 ## Setup
 
@@ -84,6 +143,7 @@ hyperparameters from MLflow, so a model can be tuned on one machine and evaluate
 | `src/residual_rnn_biogas/evaluate.py` | five seeds per model, refit on train+val, scores every split |
 | `src/residual_rnn_biogas/report.py` | summary table and Diebold-Mariano tests |
 | `figures.py` | the four paper figures |
+| `assets/` | the two figures shown in this README |
 | `infra/` | Terraform for one EC2 instance used for the long runs (optional) |
 
 ## Cloud runs (optional)
